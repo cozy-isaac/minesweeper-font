@@ -28,5 +28,14 @@ make serve                              # the page, on port 8000
 
 `make fields` makes a new set of minefields with `font/solver/make_fields.cpp`. It keeps only those that can be solved by logic and that take some thought.
 
+<!--more-->
+## More fonts like this
+- [ConnectFour.ttf](https://cozy-isaac.github.io/connect-four-font/): plays Connect Four
+- [Garden.ttf](https://cozy-isaac.github.io/garden-font/): turns writing into a garden
+- [Othello.ttf](https://cozy-isaac.github.io/othello-font/): plays Othello
+- [Life.ttf](https://cozy-isaac.github.io/life-font/): brings your words to life
+- [Chess.ttf](https://cozy-isaac.github.io/chess-font/): plays chess, as well as you like
+<!--/more-->
+
 ## License and credits
 The code is under the [MIT License](LICENSE). The fonts it builds on keep their own licenses. The letters come from DejaVu Sans Mono; see `third_party/dejavu/LICENSE.txt`. The page's text is set in Rubik, under the SIL Open Font License; see `docs/Rubik-OFL.txt`.
