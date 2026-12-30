@@ -47,6 +47,8 @@ kbd{font:600 .95em/1.3 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
 .how{background:var(--band)}
 .rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:16px 0 0}
 .g{font:clamp(20px,2.55vw,28px)/normal Minesweeper;white-space:pre;overflow:hidden;background:var(--card);border-radius:14px;padding:8px 0 4px 10px}
+.g{position:relative}.g i{position:absolute;left:calc(10px + (.71 + var(--c))*1em);top:calc(8px + (2.23 + var(--r))*1em);width:1em;height:1em;border:.1em solid #f08a00;border-radius:50%}
+.lesson h3{margin:12px 0 2px}.lesson .g+h3+p{margin:0}.next{margin-top:clamp(48px,7vw,72px)}
 .rows p{font-size:15px;margin:8px 0 0}
 @media(max-width:640px){.rows{grid-template-columns:minmax(0,1fr)}.g{font-size:min(8vw,30px)}}
 </style></head><body><main>
@@ -65,7 +67,11 @@ kbd{font:600 .95em/1.3 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
 <div class="under"><span>Backspace undoes anything</span><button type="reset">Start over</button></div></form>
 </div></section>
 <section class="band how"><div>
-<h2>How this works</h2>
+<h2>New to Minesweeper?</h2>
+<p>Each number counts the mines in the squares touching it, corners included. Use the numbers to work out where the mines must be, then dig where they can’t be. To follow along, type <kbd>garden</kbd> and a space in the game above.</p>
+<div class="rows lesson"><div><div class="g">garden xi9<i style="--c:7;--r:8"></i></div><h3>1. Find a mine</h3><p>The circled 1 touches only one covered square, i9. That must be its mine, so flag it: <kbd>xi9</kbd></p></div><div><div class="g">garden xi9xd8<i style="--c:4;--r:6"></i></div><h3>2. Find another</h3><p>This 1 touches only one covered square too. It’s d8, so flag that: <kbd>xd8</kbd></p></div><div><div class="g">garden xi9xd8d9<i style="--c:4;--r:8"></i></div><h3>3. Dig a safe square</h3><p>This 1 touches d8 and d9. Its one mine is d8, so d9 must be safe. Dig it: <kbd>d9</kbd></p></div></div>
+<p style="margin-top:20px">Keep going like this until every safe square is open. Flags are optional: you can win without them.</p>
+<h2 class="next">How this works</h2>
 <h3>Your word becomes a number</h3>
 <p>Every letter is worth something, and the font adds them up as you type. The order counts, so “cat” and “act” are different fields. The total picks one of the 1,716 minefields stored in the font.</p>
 <div class="rows"><div><div class="g">cat</div><p>The word picks the field.</p></div><div><div class="g">cats</div><p>One more letter changes everything.</p></div><div><div class="g">act</div><p>So does the order.</p></div></div>
