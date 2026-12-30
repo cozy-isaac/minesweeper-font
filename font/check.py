@@ -21,7 +21,7 @@ def flood(f, todo):
     return done
 def model(text):
     word, gap, rest = text.lstrip(" ").partition(" ")
-    if not word: return ("", "", None, None)
+    if not word: return ("", "." * 81, "TIDLE", None)
     start, f = FIELDS[number(word)]; dug, flags = {start}, set(); rest = rest.replace(" ", "").lower(); typed = False
     for x, c, r in re.findall(r"([x!]?)([a-i])([1-9])", rest):
         p = (int(r) - 1) * 9 + ord(c) - 97
@@ -58,15 +58,17 @@ def fair(i):
         dug = flood(f, dug | safe); known |= sure
 def shape(text):
     b = hb.Buffer(); b.add_str(text); b.guess_segment_properties(); s = time.perf_counter(); hb.shape(FACE, b); ms = 1000 * (time.perf_counter() - s)
-    word, g, state, count, junk = "", ["?"] * 81, None, None, []
+    word, g, state, count, junk, asked = "", ["?"] * 81, None, None, [], False
     for i in b.glyph_infos:
         k = KEY[i.codepoint]
         if k[0] == "LABEL": word += k[1]
         elif k[0] == "Z": g[k[2]] = {"covered": ".", "flag": "F", "mine": "*", "boom": "B", "wrong": "W"}.get(k[1], str(k[1]))
         elif k[0] == "STAT": state = k[1] + ("abcdefghi"[k[2]] if len(k) > 2 else "")
         elif k[0] == "COUNT": count = k[1]
+        elif k[0] == "PROMPT": asked = True
         elif k[0] not in ("BOARD", "INDENT"): junk.append(k)
-    return (word, "".join(g) if word else "", state, count), junk, ms
+    if asked != (state == "TIDLE"): junk.append("prompt")
+    return (word, "".join(g), state, count), junk, ms
 def job(seed):
     R = random.Random(seed); seen = collections.Counter(); bad = []; slow = []
     for _ in range(N // JOBS):
@@ -75,6 +77,7 @@ def job(seed):
         style = R.random(); moves = [name(p) for p in safe[:R.choice((0, 1, 3, 10, 71, 71))]] + [R.choice("x!X") + name(p) for p in mines if R.random() < .5] + [R.choice(("x", "")) + name(R.randrange(81)) for _ in range(R.choice((0, 0, 0, 2, 5, 40)) if style < .5 else 0)]
         if style > .1: R.shuffle(moves)
         text = " " * (R.random() < .05) + word + (" " + R.choice(("", " ", "  ")).join(moves) + R.choice(("", "", "", " ", "x", "d", "xg", "!b", "7", "zz", "q e", "x x", "dd4")) if R.random() < .95 else "")
+        if R.random() < .01: text = " " * R.randrange(1, 9)
         if R.random() < .2: text = text[:R.randrange(1, len(text) + 1)]
         got, junk, ms = shape(text); want = model(text); slow.append((len(text), ms)); seen[(want[2] or "none")[:5]] += 1
         if got != want or junk: bad.append((text, got, want, junk[:3]))

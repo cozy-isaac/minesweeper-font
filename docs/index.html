@@ -13,7 +13,7 @@
 <meta property="og:image:alt" content="A minefield drawn by the font from the word minefield, partly open, with numbers and red flags">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-@font-face{font-family:Minesweeper;src:url(Minesweeper.woff2?v=fe331dcb) format("woff2")}
+@font-face{font-family:Minesweeper;src:url(Minesweeper.woff2?v=a9e71e25) format("woff2")}
 @font-face{font-family:Rubik;font-weight:400 600;font-display:swap;src:url(Rubik.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#c9bdf7,#1d1638);--ink:light-dark(#1e1540,#efeaff);--band:light-dark(#fff,#130e27);--card:light-dark(#efeaff,#2f2658)}
 *{box-sizing:border-box;min-width:0}
@@ -33,7 +33,7 @@ textarea::placeholder{color:inherit;opacity:1}
 .box:focus-within{background:var(--card);border:4px solid var(--ink);box-shadow:0 0 0 6px #7b66e0}
 .box:focus-within textarea{opacity:1}
 .box:focus-within .off,.box:focus-within .off.go,.box:focus-within .idle{display:none}
-.box:focus-within .on{display:block}
+.box:focus-within .on{display:block}.box:has(:placeholder-shown) .on:not(.ready),.box:not(:has(:placeholder-shown)) .on.ready{display:none}
 .on::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#1fa34a;margin-right:8px}
 form{width:fit-content;max-width:100%}
 .under{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 4px 0;min-height:60px}
@@ -60,9 +60,9 @@ kbd{font:600 .95em/1.3 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
 <p>There’s no JavaScript here: the field is a text box, and all it holds is what you type.</p>
 <p class="cap">Tested in Chrome and Firefox. It may not work in Safari.</p></div>
 <form autocomplete="off"><label class="box">
-<textarea id="game" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" placeholder="word" aria-label="Minesweeper. Type a word and a space, then squares, such as d3"></textarea>
+<textarea id="game" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" placeholder=" " aria-label="Minesweeper. Type a word and a space, then squares, such as d3"></textarea>
 <span class="say off">Click to play</span><span class="say off go">Click to keep playing</span>
-<span class="say idle">Not playing</span><span class="say on">You’re playing. Just type</span>
+<span class="say idle">Not playing</span><span class="say on">You’re playing. Just type</span><span class="say on ready">Ready when you are</span>
 </label>
 <div class="under"><span>Backspace undoes anything</span><button type="reset">Start over</button></div></form>
 </div></section>

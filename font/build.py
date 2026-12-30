@@ -11,7 +11,7 @@ from mines import *
 import otlib
 DEJAVU = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "third_party", "dejavu", "")
 OUT = sys.argv[1]
-MSG = {"TWORD": "press space", "TPLAY": "pick a square", "TGO": "keep digging", "TBOOM": "boom!", "TWIN": "all clear!", "TFLAG": "flag\u2026"}
+MSG = {"TIDLE": "any word works", "TWORD": "space to start", "TPLAY": "type a square", "TGO": "keep digging", "TBOOM": "boom!", "TWIN": "all clear!", "TFLAG": "flag\u2026"}
 program(); finish()
 # Browsers decide what to reuse while you type from "unsafe to break" flags; make sure the whole run is flagged.
 out = {g for g in G.values() if not FIRST <= g < LAST}
@@ -74,7 +74,7 @@ for (k, p), g in Z.items():
     up = [("tile", TILE2), ("face", TILE), ("shine", SHINE)]; bomb = [("mine", DARK), ("glint", WHITE)]
     L = {"covered": up, "flag": up + [("pole", WHITE), ("cloth", RED)], "mine": [("tile", PINK)] + bomb, "boom": [("tile", RED)] + bomb, "wrong": up + [("pole", WHITE), ("cloth", RED), ("cross", DARK)]}.get(k) or [("tile", FLOOR)] + ([("n%d" % k, NUM(k))] if k else [])
     layers[name(g)] = [(put(h, p), c) for h, c in L]; gl[name(g)] = comp(L[-1][0] if len(L) > 1 else "tile", XC(p % 9), YC(p // 9))
-layers[name(BOARD)] = [("frame", FRAME), ("names", INK)]; gl[name(BOARD)] = draw(names)
+layers[name(BOARD)] = [("frame", FRAME), ("names", INK)]; gl[name(BOARD)] = helpers["frame"]     # Firefox measures this outline, so it has to be the full size of the board
 for k, g in list(G.items()):
     if k[0] == "STAT":
         t = MSG.get(k[1]) or ("flag " if k[1] == "TFCOL" else "dig ") + "abcdefghi"[k[2]] + "\u2026"
@@ -86,6 +86,9 @@ for (n,), g in COUNT.items():
     layers[name(g)] = [("pole_at%d" % len(t), INK), ("cloth_at%d" % len(t), RED), (h, INK)]; gl[name(g)] = helpers[h]
 for c, g in LABEL.items(): gl[name(g)] = draw(lambda p: text(p, mono, c, 0, 0, 1)); adv[g] = CWD
 adv[INDENT] = LEFT
+helpers["prompt"] = gl[name(PROMPT)] = draw(lambda p: text(p, mono, "type a word", 0, 0, 1)); layers[name(PROMPT)] = [("prompt", TILE)]; adv[PROMPT] = 11 * CWD
+# Firefox skips the rules for a text of one single space, unless that space is wide. The width never shows: the first rule replaces every space.
+adv[CHR[" "]] = 4 * UPM
 
 order = [name(i) for i in range(len(G))] + sorted(helpers)
 empty = TTGlyphPen(None).glyph(); full = {n: empty for n in order}; full.update(gl); full.update(helpers)

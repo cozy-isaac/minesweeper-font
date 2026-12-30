@@ -13,7 +13,7 @@ A font that turns a word into a minefield through OpenType GSUB rules, plus the 
 - After changing `mines.py`, change `check.py` to match and run `make test`. There is no acceptable mismatch rate.
 - Running `make fields` after changing the generator, or changing `number()`, gives every word a different field. Then the examples on the page, the preview and the "New to Minesweeper?" lesson need new moves. The lesson's orange circles are placed by column and row in the page's CSS.
 - `make` runs `tools/stamp.py`, which puts the font's fingerprint in its address on the page. Copy the font into `docs/` with `make`, not by hand.
-- The text box starts empty, with `word` as its placeholder, and ignores clicks so that the cursor stays at the end.
+- The text box starts empty, with one space as its placeholder (a text of only spaces draws the covered board that asks for a word), and ignores clicks so that the cursor stays at the end.
 - Before finishing a change, type into the real page in Chrome (`tools/try_page.py`).
 
 ## How the rules work
@@ -30,4 +30,5 @@ A font that turns a word into a minefield through OpenType GSUB rules, plus the 
 - HarfBuzz rejects a table past 16,384 subtable visits. This font uses about 730, so there is a lot of room.
 - The last lookup touches every neighboring pair, which stops Chrome reusing old shaping while you type. Keep it last.
 - The status line is drawn as a color layer. As a plain glyph, Chrome moved it a few pixels below the flag count.
+- Firefox skips the rules for a text of one single space, unless that space is wide. That is why the plain space glyph is 4 em wide in `build.py`. The width never shows, because the first rule replaces every space.
 - A font over any HarfBuzz limit fails silently, as plain letters.

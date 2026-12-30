@@ -40,6 +40,7 @@ TCOL, TFCOL = fam("TCOL", range(W)), fam("TFCOL", range(W))         # half a mov
 ENDC, ENDF, ENDFC = fam("ENDC", range(W)), alloc("ENDF"), fam("ENDFC", range(W))
 CT = fam("CT", range(MOST + 1))
 HELD = {c: alloc("HELD", c) for c in TEXT + ["\u2026"]}                          # the word's letters while the rules run: filters can only skip working glyphs
+IDLE = alloc("IDLE")                                                # nothing but spaces: no game yet
 LAST = len(G)
 LABEL = {c: alloc("LABEL", c) for c in TEXT + ["\u2026"]}                        # the word, as it is drawn
 T = {G[t,] for t in TN} | V(TCOL) | V(TFCOL)
@@ -61,6 +62,7 @@ def program():
     sp = CHR[" "]; word = {g for c, g in CHR.items() if c != " "}
     single({sp: SP})
     fwd([Rule({SP: LEAD}, back=[{LEAD}]), Rule({SP: SP}, back=[ALL]), Rule({SP: LEAD})])
+    rev([Rule({LEAD: LEAD}, ahead=[ALL]), Rule({LEAD: IDLE})], free=False)
     fwd([Rule({CHR[c]: g for c, g in LATER.items()}, back=[{SP} | V(LATER)])])
     rev([Rule({SP: GAP}, back=[word])], free=False)
     kind = lambda c: COL[ord(c) - 97,] if "a" <= c <= "i" else ROW[int(c) - 1,] if "1" <= c <= "9" else FLAGKEY if c in "x!" else JUNK
@@ -125,10 +127,11 @@ Z = fam("Z", ("covered", "flag", "mine", "boom", "wrong"), POS) | fam("Z", range
 SHOW = {t: alloc("STAT", *k) for k, t in list(G.items()) if t in T}
 COUNT = fam("COUNT", range(MOST + 1))
 BOARD, INDENT = alloc("BOARD"), alloc("INDENT")
+ASK, PROMPT = alloc("STAT", "TIDLE"), alloc("PROMPT")                # the board before there is a word
 def finish():
     # the count sits left of the board, where the first flag can be seen
     rev([Rule({HI: CT[k,]}, ahead=[pick(FC, lambda p, m, n: n == k)]) for k in range(1, MOST + 1)] + [Rule({HI: CT[0,]})], {HI} | V(FC))
-    multiple({CT[k,]: [BOARD, COUNT[k,]] for k in range(MOST + 1)})
+    multiple({CT[k,]: [BOARD, COUNT[k,]] for k in range(MOST + 1)} | {IDLE: [BOARD] + [Z["covered", p] for p in POS] + [ASK, INDENT, PROMPT]})
     single({g: Z["covered", p] for (p, v), g in H.items()} | {g: Z["boom" if v == 9 else v, p] for (p, v), g in O.items()} | {g: Z["flag", p] for (p, m, k), g in FC.items()} |
            {g: Z["mine", p] for (p,), g in SHOWN.items()} | {g: Z["wrong", p] for (p,), g in WRONG.items()} | SHOW | {IN: INDENT} | {HELD[c]: LABEL[c] for c in HELD})
     multiple({g: [] for g in V(DIG) | V(MARK) | V(OFF) | V(KEPT) | V(RAISE) | V(COL) | V(ROW) | V(ENDC) | V(ENDFC) | {ENDF, FLAGKEY, JUNK, GAP, DONE}})
