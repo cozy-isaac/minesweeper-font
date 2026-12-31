@@ -13,7 +13,7 @@
 <meta property="og:image:alt" content="A minefield drawn by the font from the word minefield, partly open, with numbers and red flags">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-@font-face{font-family:Minesweeper;src:url(Minesweeper.woff2?v=0d98980a) format("woff2")}
+@font-face{font-family:Minesweeper;src:url(Minesweeper.woff2?v=8e4b1705) format("woff2")}
 @font-face{font-family:Rubik;font-weight:400 600;font-display:swap;src:url(Rubik.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#c9bdf7,#1d1638);--ink:light-dark(#1e1540,#efeaff);--band:light-dark(#fff,#130e27);--card:light-dark(#efeaff,#2f2658)}
 *{box-sizing:border-box;min-width:0}
@@ -36,11 +36,20 @@ textarea::placeholder{color:inherit;opacity:1}
 .box:focus-within .on{display:block}.box:has(:placeholder-shown) .on:not(.ready),.box:not(:has(:placeholder-shown)) .on.ready{display:none}
 .on::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#1fa34a;margin-right:8px}
 form{width:fit-content;max-width:100%}
+.games{width:fit-content;max-width:100%}
+.level{border:0;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.level label{position:relative;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;cursor:pointer;font-size:15px;line-height:1.35}
+.level b{display:block;font-size:17px;font-weight:600}
+.level input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.level label:has(:checked){background:var(--ink);color:var(--bg)}
+.level label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+.games:has(#normal:checked) .easy,.games:has(#easy:checked) .normal{display:none}
+.normal textarea{font-variation-settings:"SIZE" 16}
 .under{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 4px 0;min-height:60px}
 .under button{font:600 16px Rubik,system-ui,sans-serif;color:var(--bg);background:var(--ink);border:0;border-radius:99px;min-height:44px;padding:0 22px;cursor:pointer;flex:none}
 .under button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 form:has(textarea:placeholder-shown) .under{visibility:hidden}
-@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}form{margin-inline:auto}}
+@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}form,.games{margin-inline:auto}}
 
 
 kbd{font:600 .95em/1.3 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;background:var(--card);border-radius:6px;padding:1px 7px;white-space:nowrap}
@@ -60,39 +69,50 @@ kbd{font:600 .95em/1.3 ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;
 <section class="band"><div class="play">
 <div><hgroup><p class="file">Minesweeper.ttf</p><h1>This font is a minefield</h1></hgroup>
 <p>Type any word and the font turns it into a game of Minesweeper. Press space when you’ve found one you like. The same word always gives the same field.</p>
-<p>To dig, type a square, like <kbd>d3</kbd>. To plant a flag, put an <kbd>x</kbd> in front, like <kbd>xd3</kbd>. Type that again to take the flag away.</p>
+<p>To dig, type a square, like <kbd>d3</kbd>. To plant a flag, put an <kbd>x</kbd> in front, like <kbd>xd3</kbd>. Type that again to take the flag away. On the Normal board, row numbers have two digits: <kbd>d03</kbd>.</p>
 <p>A number tells you how many mines touch that square. Open every safe square to win. You never have to guess: every field can be solved by logic, and the font opens the first patch for you.</p>
 <p><b>The game board is really an HTML text box, styled with CSS and this font.</b> There’s no JavaScript, and all the box holds is what you type.</p>
 <p class="cap">Tested in Chrome and Firefox. It may not work in Safari. <a href="#more">More fonts like this</a></p></div>
-<form autocomplete="off"><label class="box">
-<textarea id="game" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" placeholder=" " aria-label="Minesweeper. Type a word and a space, then squares, such as d3"></textarea>
+<div class="games"><fieldset class="level" aria-label="Board size">
+<label><input type="radio" name="level" id="easy" checked><b>Easy</b>9 by 9, 10 mines</label>
+<label><input type="radio" name="level" id="normal"><b>Normal</b>16 by 16, 40 mines</label></fieldset>
+<form class="easy" autocomplete="off"><label class="box">
+<textarea id="game" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" placeholder=" " aria-label="Minesweeper, easy. Type a word and a space, then squares, such as d3"></textarea>
 <span class="say off">Click to play</span><span class="say off go">Click to keep playing</span>
 <span class="say idle">Not playing</span><span class="say on">You’re playing. Just type</span><span class="say on ready">Ready when you are</span>
 </label>
 <div class="under"><span>Backspace undoes anything</span><button type="reset">Start over</button></div></form>
+<form class="normal" autocomplete="off"><label class="box">
+<textarea id="game2" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" placeholder=" " aria-label="Minesweeper, normal. Type a word and a space, then squares, such as d03"></textarea>
+<span class="say off">Click to play</span><span class="say off go">Click to keep playing</span>
+<span class="say idle">Not playing</span><span class="say on">You’re playing. Just type</span><span class="say on ready">Ready when you are</span>
+</label>
+<div class="under"><span>Backspace undoes anything</span><button type="reset">Start over</button></div></form></div>
 </div></section>
 <section class="band how"><div>
 <h2>New to Minesweeper?</h2>
-<p>Each number counts the mines in the squares touching it, corners included. Use the numbers to work out where the mines must be, then dig where they can’t be. To follow along, type <kbd>garden</kbd> and a space in the game above.</p>
+<p>Each number counts the mines in the squares touching it, corners included. Use the numbers to work out where the mines must be, then dig where they can’t be. To follow along, type <kbd>garden</kbd> and a space in the Easy game above.</p>
 <div class="rows lesson"><div><div class="g">garden xi9<i style="--c:7;--r:8"></i></div><h3>1. Find a mine</h3><p>The circled 1 touches only one covered square, i9. That must be its mine, so flag it: <kbd>xi9</kbd></p></div><div><div class="g">garden xi9xd8<i style="--c:4;--r:6"></i></div><h3>2. Find another</h3><p>This 1 touches only one covered square too. It’s d8, so flag that: <kbd>xd8</kbd></p></div><div><div class="g">garden xi9xd8d9<i style="--c:4;--r:8"></i></div><h3>3. Dig a safe square</h3><p>This 1 touches d8 and d9. Its one mine is d8, so d9 must be safe. Dig it: <kbd>d9</kbd></p></div></div>
 <p style="margin-top:20px">Keep going like this until every safe square is open. Flags are optional: you can win without them.</p>
 <h2 class="next">How this works</h2>
 <p>Fonts carry small rules for swapping symbols. They’re there so that “f” and “i” can join into one shape, or so that Arabic letters can change to fit their neighbors. The format is called <a href="https://learn.microsoft.com/en-us/typography/opentype/spec/gsub">OpenType</a>, and this whole game is made of those rules:</p>
-<ul class="rule"><li><span class="chips"><kbd>d</kbd> <kbd>3</kbd> → <i>dig d3</i></span><span><b>Join.</b> Two characters become one hidden symbol.</span></li><li><span class="chips"><i>field 139</i> → <i>a1</i> <i>b1</i> <i>c1</i> …</span><span><b>Split.</b> One symbol becomes many. This one becomes all 81 squares.</span></li><li><span class="chips"><i>d3 covered</i> … <i>dig d3</i> → <i>d3 open</i></span><span><b>Swap near.</b> A symbol changes only if another one is in sight.</span></li><li><span class="chips"><i>d3 open 2</i> → <i>2</i></span><span><b>Swap.</b> At the end, each symbol becomes the drawing you see.</span></li></ul><p class="cap">Outlined keys are what you type. Solid ones are symbols that only the font sees.</p>
+<ul class="rule"><li><span class="chips"><kbd>d</kbd> <kbd>3</kbd> → <i>dig d3</i></span><span><b>Join.</b> Two characters become one hidden symbol.</span></li><li><span class="chips"><i>field 139</i> → <i>a1</i> <i>b1</i> <i>c1</i> …</span><span><b>Split.</b> One symbol becomes many. This one becomes all 81 squares of the Easy board.</span></li><li><span class="chips"><i>d3 covered</i> … <i>dig d3</i> → <i>d3 open</i></span><span><b>Swap near.</b> A symbol changes only if another one is in sight.</span></li><li><span class="chips"><i>d3 open 2</i> → <i>2</i></span><span><b>Swap.</b> At the end, each symbol becomes the drawing you see.</span></li></ul><p class="cap">Outlined keys are what you type. Solid ones are symbols that only the font sees.</p>
 <p>That’s all there is. A font has no loops, no variables and no arithmetic. It has a list of steps, and each one runs once, in order, over a single row of symbols. So everything the game needs to know has to be a symbol in that row.</p>
 <h3>One row of symbols is the whole game</h3>
-<p>Type <kbd>cat f5xe1</kbd> and the font goes through 364 steps. These are the ones that matter:</p>
+<p>Type <kbd>cat f5xe1</kbd> on the Easy board and the font goes through 364 steps. These are the ones that matter:</p>
 <ol class="trace"><li><span>You’ve typed nine characters, counting the space.</span><span class="chips"><kbd>c</kbd> <kbd>a</kbd> <kbd>t</kbd> <kbd>␣</kbd> <kbd>f</kbd> <kbd>5</kbd> <kbd>x</kbd> <kbd>e</kbd> <kbd>1</kbd></span></li><li><span>The moves join up.</span><span class="chips"><kbd>c</kbd> <kbd>a</kbd> <kbd>t</kbd> <i>space</i> <i>dig f5</i> <i>flag e1</i></span></li><li><span>The word becomes a number.</span><span class="chips"><i>139</i> <i>c</i> <i>a</i> <i>t</i> <i>space</i> <i>dig f5</i> <i>flag e1</i></span></li><li><span>The number splits into a minefield. The mines and numbers are already in it, all covered.</span><span class="chips"><i>a1 empty</i> <i>b1 empty</i> <i>c1 empty</i> <i>d1 1</i> <i>e1 mine</i> … <i>dig f5</i> <i>flag e1</i></span></li><li><span>Each square looks for its own moves: e1 gets its flag, and f5 opens.</span><span class="chips">… <i>e1 flag</i> … <i>f5 open 2</i> …</span></li><li><span>The empty patch opens, the flags are counted, and each symbol becomes a drawing.</span><span class="chips">… <i>1</i> <i>flag</i> … <i>2</i> … <i>1/10</i></span></li></ol>
 <h3>How a font adds</h3>
 <p>Your word’s number comes from adding up its letters, and there’s no rule for adding. There’s only “if the symbol ahead is this one, swap to that one.” Written that way, adding any number up to 1,715 takes 1,715 rules.</p>
-<p>So the font keeps three small remainders: what’s left after dividing by 11, by 12 and by 13. Those take 33 rules in all, and together they can tell 11 × 12 × 13 = 1,716 numbers apart. That’s why there are exactly 1,716 minefields.</p>
+<p>So the font keeps three small remainders: what’s left after dividing by 11, by 12 and by 13. Those take 33 rules in all, and together they can tell 11 × 12 × 13 = 1,716 numbers apart. That’s why each board has exactly 1,716 minefields.</p>
 <div class="rows"><div><div class="g">cat</div><p>The total picks the field.</p></div><div><div class="g">cats</div><p>One more letter changes everything.</p></div><div><div class="g">act</div><p>So does the order.</p></div></div>
 <h3>How an empty patch opens</h3>
 <p>An empty square opens its neighbors, and if one of those is empty, it opens its neighbors too. In most games that’s a loop. Here it’s a rule that runs backward, from the end of the row to the start. It was designed for styles of Arabic writing where each letter’s shape depends on the next one.</p>
-<p>Because each square sees what just changed ahead of it, one pass can carry an opening a long way. The font sweeps backward and then forward, four times. I checked every empty patch in all 1,716 fields, and none needs more than three.</p>
+<p>Because each square sees what just changed ahead of it, one pass can carry an opening a long way. The font sweeps backward and then forward, four times on Easy and five on Normal. I checked every empty patch in every field, and that’s always enough.</p>
 <div class="rows"><div><div class="g">cat f5g5h4</div><p>Three digs in.</p></div><div><div class="g">cat f5g5h4xe1xg2xi2xf3</div><p>A flag protects a square from digging.</p></div><div><div class="g">cat f5g5h4xe1xg2i2</div><p>One bad dig shows you the rest.</p></div></div>
+<h3>One font, two boards</h3>
+<p>Some fonts have a setting, called an axis, that makes letters bolder or wider. This one has an axis for the size of the board. Each button above the game opens a text box with its own setting. The letters stay the same, but the font runs a different list of steps: 364 for Easy, or 1,067 for Normal.</p>
 <h3>The trade-offs</h3>
-<div class="deal"><p><b>The fields are made in advance.</b>A font can’t roll dice, or check that a field is fair. So a small program made thousands of fields, solved each one the way a person would, and threw out any that needed a guess. The catch is that some words share a field.</p><p><b>There are no turns.</b>The font reads all your moves at once instead of replaying them. To do that, each square has four steps of its own, which see only that square’s moves. That’s 324 of the 364 steps, but a long game is about as fast as a short one.</p><p><b>The board is small.</b>Every square has its own symbols, so that a rule can tell d3 from d4. With everything a square can hold, that comes to nearly 10,000 symbols for a 9 by 9 board. One font can’t hold more than 65,535.</p><p><b>The board is drawn in pieces.</b>I first drew each square already in its place. Firefox then set aside room for the whole board 81 times, which took over 3 GB at a phone’s sharpness. Now each square is a small drawing, and a second set of rules moves it into place.</p></div>
+<div class="deal"><p><b>The fields are made in advance.</b>A font can’t roll dice, or check that a field is fair. So a small program made thousands of fields, solved each one the way a person would, and threw out any that needed a guess. The catch is that some words share a field.</p><p><b>There are no turns.</b>The font reads all your moves at once instead of replaying them. To do that, each square has four steps of its own, which see only that square’s moves. On Easy, that’s 324 of the 364 steps, but a long game is about as fast as a short one.</p><p><b>Bigger boards cost a lot.</b>Every square has its own symbols, so that a rule can tell d3 from d4: 92 for each square on Easy, and 152 on Normal. The whole font has about 49,600, and one font can’t hold more than 65,535. The classic Expert board, 30 by 16, wouldn’t fit.</p><p><b>Normal needs two digits.</b>If <kbd>d1</kbd> worked there, the font couldn’t tell whether you were done or on your way to <kbd>d12</kbd>. So the rows are 01 to 16. If you type <kbd>d4</kbd>, the board suggests <kbd>d04</kbd>.</p><p><b>The board is drawn in pieces.</b>I first drew each square already in its place. Firefox then set aside room for the whole board 81 times, which took over 3 GB at a phone’s sharpness. Now each square is a small drawing, and a second set of rules moves it into place.</p></div>
 <p><a href="https://github.com/cozy-isaac/minesweeper-font">See the code on GitHub</a></p>
 <!--more--><h2 id="more">More fonts like this</h2>
 <ul class="fonts">

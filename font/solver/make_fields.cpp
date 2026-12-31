@@ -1,8 +1,13 @@
 // Make minefields that never need a guess: ./make_fields 1716 > ../fields.txt
-// Each line is the square that starts open, then the 9x9 field, row by row: * is a mine, a digit is the number of mines around.
+// For the big board, compile with -DSIZE=16 -DBOMBS=40.
+// Each line is the square that starts open, then the field, row by row: * is a mine, a digit is the number of mines around.
 #include <bits/stdc++.h>
 using namespace std;
-const int W=9,N=81,MINES=10; static vector<int> near_[N];
+#ifndef SIZE
+#define SIZE 9
+#define BOMBS 10
+#endif
+const int W=SIZE,N=W*W,MINES=BOMBS; static vector<int> near_[N];
 struct Field{int v[N];};
 static void open(const Field&f,vector<char>&o,int p){vector<int>q{p};o[p]=1;while(q.size()){int x=q.back();q.pop_back();if(f.v[x]==0)for(int y:near_[x])if(!o[y])o[y]=1,q.push_back(y);}}
 // Solve as a person would: from one number at a time, then from two numbers that share squares. Returns the digs needed, or -1.

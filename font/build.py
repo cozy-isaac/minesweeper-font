@@ -12,10 +12,7 @@ from mines import *
 import otlib
 DEJAVU = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "third_party", "dejavu", "")
 OUT = sys.argv[1]
-program(); finish()
-# Browsers decide what to reuse while you type from "unsafe to break" flags; make sure the whole run is flagged.
-out = {g for g in G.values() if not FIRST <= g < LAST}
-rev([Rule({g: g for g in out}, back=[out])], free=False)
+SECOND = program()                                                  # the steps from here on belong to the big board
 
 # ------------------------------------------------------------ outlines
 mono = TTFont(DEJAVU + "DejaVuSansMono-Bold.ttf"); base = TTFont(DEJAVU + "DejaVuSansMono.ttf")
@@ -37,8 +34,10 @@ def rrect(p, x0, y0, x1, y1, r):
     p.qCurveTo((x1, y1), (x1, y1 - r)); p.lineTo((x1, y0 + r)); p.qCurveTo((x1, y0), (x1 - r, y0)); p.closePath()
 def draw(f):
     p = TTGlyphPen(None); f(p); return p.glyph()
-XC = lambda c: LEFT + EDGE + c * CELL + CELL // 2
-YC = lambda r: TOP - EDGE - r * CELL - CELL // 2
+# Both boards fill the same space, so the page can switch between them without changing the size of the text
+SCALE = lambda b: 9 / b.W
+XC = lambda b, c: LEFT + EDGE + (c + .5) * CELL * SCALE(b)
+YC = lambda b, r: TOP - EDGE - (r + .5) * CELL * SCALE(b)
 RIGHT, BOTTOM = LEFT + 9 * CELL + 2 * EDGE, TOP - 9 * CELL - 2 * EDGE
 STATUS = BOTTOM - 900
 gl, helpers, layers, adv = {}, {}, {}, {}
@@ -83,20 +82,28 @@ def frame(p, c, r, hole=False):
     if q: p.qCurveTo((x1, y0), (x1 - q, y0))
     p.closePath()
     if hole: poly(p, (-470, -470), (470, -470), (470, 470), (-470, 470))
-side = lambda i: 0 if i == 0 else 2 if i == 8 else 1
+def small(h, k):
+    """the same drawing at another scale"""
+    if k == 1: return h
+    n = "%s_x%d" % (h, round(k * 10000))
+    if n not in helpers: unit(n, lambda p: helpers[h].draw(TransformPen(p, (k, 0, 0, k, 0, 0)), None))
+    return n
+side = lambda b, i: 0 if i == 0 else 2 if i == b.W - 1 else 1
 for c in range(3):
     for r in range(3): unit("frame%d%d" % (c, r), lambda p: frame(p, c, r)); unit("ring%d%d" % (c, r), lambda p: frame(p, c, r, True))
-for (k, p), g in Z.items():
+for b, (k, p), g in [(b, *z) for b in BOARDS for z in b.Z.items()]:
     up = [("tile", TILE2), ("face", TILE), ("shine", SHINE)]; bomb = [("mine", DARK), ("glint", WHITE)]
     L = {"covered": up, "flag": up + [("pole", WHITE), ("cloth", RED)], "mine": [("tile", PINK)] + bomb, "boom": [("tile", RED)] + bomb, "wrong": up + [("pole", WHITE), ("cloth", RED), ("cross", DARK)]}.get(k) or [("tile", FLOOR)] + ([("n%d" % k, NUM(k))] if k else [])
-    f = "%d%d" % (side(p % 9), side(p // 9)); top = {"covered": ["tile"], "flag": ["pole", "cloth"], "mine": ["mine"], "boom": ["mine"], "wrong": ["cross"]}.get(k) or (["n%d" % k] if k else [])
-    piece(g, XC(p % 9), YC(p // 9), [("frame" + f, FRAME)] + L, comp("ring" + f, *top))
+    f = "%d%d" % (side(b, p % b.W), side(b, p // b.W)); top = {"covered": ["tile"], "flag": ["pole", "cloth"], "mine": ["mine"], "boom": ["mine"], "wrong": ["cross"]}.get(k) or (["n%d" % k] if k else [])
+    piece(g, XC(b, p % b.W), YC(b, p // b.W), [(small(h, SCALE(b)), c) for h, c in [("frame" + f, FRAME)] + L], comp(*[small(h, SCALE(b)) for h in ["ring" + f, *top]]))
 # Words are color layers too: browsers shift plain glyphs slightly to fit the pixels, which would put them out of line
 def letter(c, size):
-    h = "t%d_%d" % (ord(c), size * 100)
+    h = "t%s_%d" % ("_".join(str(ord(x)) for x in c), size * 100)
     if h not in helpers: unit(h, lambda p: text(p, mono, c, 0, 0, size))
     return h
-for (i,), g in EDGES.items(): piece(g, *((XC(i) - 166, TOP + 120) if i < 9 else (90, YC(i - 9) - 200)), [(letter("abcdefghi123456789"[i], .55), INK)])
+for b in BOARDS:
+    size = .55 if b is EASY else .4
+    for (i,), g in b.EDGES.items(): piece(g, *((XC(b, i) - CWD * size / 2, TOP + 120) if i < b.W else (90 if b is EASY else 70, YC(b, i - b.W) - 364 * size)), [(letter(ABC[i] if i < b.W else b.row(i - b.W), size), INK)])
 for (i, c), g in SAY.items(): piece(g, LEFT + i * CWD * .7, STATUS, [(letter(c, .7), INK)])
 for (i, c), g in TALLY.items(): piece(g, RIGHT - (i + 1) * CWD * .7, STATUS, [(letter(c, .7), INK)])
 for (n,), g in ICON.items(): piece(g, RIGHT - round(n * CWD * .7) - 420, STATUS + 262, [("pole", INK), ("cloth", RED)])
@@ -116,11 +123,13 @@ fb.setupHorizontalMetrics({n: (adv.get(i, 0), getattr(full[n], "xMin", 0) or 0) 
 fb.setupHorizontalHeader(ascent=ASC, descent=DESC)
 fb.setupNameTable({"familyName": "Minesweeper", "styleName": "Regular", "copyright": "Letter outlines derived from DejaVu Sans Mono (Bitstream Vera license)."})
 fb.setupOS2(sTypoAscender=ASC, sTypoDescender=DESC, sTypoLineGap=0, usWinAscent=ASC, usWinDescent=-DESC, fsSelection=0xC0, version=4); fb.setupPost(keepGlyphNames=False)
+fb.setupFvar([("SIZE", 9, 9, 16, "Board size")], [{"location": {"SIZE": 9}, "stylename": "Easy"}, {"location": {"SIZE": 16}, "stylename": "Normal"}])
+fb.setupGvar({n: [] for n in order})                                # no outline changes shape: the axis only picks which rules run
 f = fb.font
 f["COLR"] = buildCOLR(layers, version=0, glyphMap=f.getReverseGlyphMap())
 f["CPAL"] = buildCPAL([[tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)) + (1,) for c in PAL]])
 addOpenTypeFeaturesFromString(f, "languagesystem DFLT dflt; languagesystem latn dflt; feature dist {" + "".join("pos %s <%d %d 0 0>;" % (n, x, y) for n, (x, y) in PLACE.items()) + "} dist;", tables=["GPOS"])
-write_tables(f, range(FIRST, LAST), pad=int(os.environ.get("PADDING", 300000)))
+write_tables(f, range(FIRST, LAST), pad=int(os.environ.get("PADDING", 300000)), switch=SECOND)
 print("glyphs", len(order)); assert len(order) < 65536
 f.save(OUT + ".ttf"); h = f["head"]; print("largest drawing", h.xMax - h.xMin, "by", h.yMax - h.yMin); assert max(h.xMax - h.xMin, h.yMax - h.yMin) < 1600, "keep every drawing small, or Firefox runs out of memory on phones"; f.flavor = "woff2"; f.save(OUT + ".woff2")
 print({e: os.path.getsize(OUT + e) for e in (".ttf", ".woff2")})

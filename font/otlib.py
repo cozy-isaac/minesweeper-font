@@ -128,7 +128,7 @@ def ligature(m):
     for seq, lig in m.items(): first.setdefault(seq[0], []).append((seq[1:], lig))
     p = Blob(6 + 2 * len(first)); offs = []
     for g in sorted(first):
-        ligs = [H_(l, len(t) + 1, *t) for t, l in first[g]]
+        ligs = [H_(l, len(t) + 1, *t) for t, l in sorted(first[g], key=lambda x: -len(x[0]))]     # the longest first, or it would never be reached
         o, h = 2 + 2 * len(ligs), []
         for b in ligs: h.append(o); o += len(b)
         offs.append(p.ref(H_(len(h), *h) + b"".join(ligs)))
@@ -136,7 +136,7 @@ def ligature(m):
     emit(4, [H_(1, co, len(offs), *offs) + p.b])
 
 
-def write_tables(f, marks, pad=0):
+def write_tables(f, marks, pad=0, switch=None):
     """GDEF (every working glyph is a mark, so lookups can choose what to see) and GSUB"""
     from fontTools.ttLib.tables.DefaultTable import DefaultTable
     def raw(tag, data):
@@ -177,7 +177,8 @@ def write_tables(f, marks, pad=0):
         out += b
     ll = struct.pack(">H%dH" % nl, nl, *[heads[i] for i in idx]) + out + b"".join(data)
     # calt is on by default; the optional features follow it (tags must be sorted)
-    feats = {"calt": [nn + i for i in range(len(PROGRAM)) if i not in OPTIONAL]}
+    # with a switch, the lookups from that position on run instead of the earlier ones when the first axis is past its middle
+    feats = {"calt": [nn + i for i in range(len(PROGRAM)) if i not in OPTIONAL and (switch is None or i < switch)]}
     for i, t in sorted(OPTIONAL.items()): feats.setdefault(t, []).append(nn + i)
     tags = sorted(feats); recs = body = b""
     for t in tags:
@@ -187,7 +188,14 @@ def write_tables(f, marks, pad=0):
     langsys = struct.pack(">HHH%dH" % len(tags), 0, 0xFFFF, len(tags), *range(len(tags)))
     sc = struct.pack(">HH", 4, 0) + langsys
     sl = struct.pack(">H4sH4sH", 2, b"DFLT", 14, b"latn", 14) + sc
-    gsub = struct.pack(">IHHH", 0x00010000, 10, 10 + len(sl), 10 + len(sl) + len(fl_)) + sl + fl_ + ll
+    if switch is None: gsub = struct.pack(">IHHH", 0x00010000, 10, 10 + len(sl), 10 + len(sl) + len(fl_)) + sl + fl_ + ll
+    else:
+        assert not OPTIONAL
+        other = [nn + i for i in range(switch, len(PROGRAM))]
+        cond = struct.pack(">HI", 1, 6) + struct.pack(">HHhh", 1, 0, 0x2000, 0x4000)                         # axis 0, from .5 to 1
+        subst = struct.pack(">IH", 0x00010000, 1) + struct.pack(">HI", tags.index("calt"), 12) + struct.pack(">HH%dH" % len(other), 0, len(other), *other)
+        fv = struct.pack(">III", 0x00010000, 1, 16) + struct.pack(">I", 16 + len(cond)) + cond + subst
+        gsub = struct.pack(">IHHHI", 0x00010001, 14, 14 + len(sl), 14 + len(sl) + len(fl_), 14 + len(sl) + len(fl_) + len(ll)) + sl + fl_ + ll + fv
     raw("GSUB", gsub + b"\0" * pad)
     U = list(uniq)
     print("lookups", nl, "unique", len(uniq), "subtables", sum(len(k[1]) for k in uniq), "visits", sum(len(U[i][1]) for i in idx), "filters", len(fl), "GSUB bytes", len(gsub), "LookupList at", 10 + len(sl) + len(fl_))

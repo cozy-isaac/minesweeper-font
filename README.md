@@ -13,20 +13,20 @@ A font that turns any word into a game of Minesweeper. Type a word, press space,
 | `d3` | dig at d3 |
 | `xd3` or `!d3` | plant a flag, or take it away |
 
-The field is 9 by 9 with 10 mines. Open every safe square to win. There are 1,716 fields, and none of them needs a guess. A flag stops you digging there. Spaces between moves are fine, and capitals count as small letters.
+There are two boards: Easy is 9 by 9 with 10 mines, and Normal is 16 by 16 with 40. On Normal, row numbers have two digits: `d03`, `xd12`. Open every safe square to win. Each board has 1,716 fields, and none of them needs a guess. A flag stops you digging there. Spaces between moves are fine, and capitals count as small letters.
 
 ## Use it
-Set a text box in the font with `white-space: pre`. It needs no OpenType features turned on. Each line of text is its own game.
+Set a text box in the font with `white-space: pre`. It needs no OpenType features turned on. The font's `SIZE` axis picks the board: 9 is Easy, which is what you get if you leave it alone, and `font-variation-settings: "SIZE" 16` is Normal. The two boards take up the same space. The same word gives a different field on each. Each line of text is its own game.
 
 ## Build it
 ```
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 make PY=$PWD/.venv/bin/python
-make test PY=$PWD/.venv/bin/python    # 40,000 random texts against a separate Python version
+make test PY=$PWD/.venv/bin/python    # 40,000 random texts on each board against a separate Python version
 make serve                              # the page, on port 8000
 ```
 
-`make fields` makes a new set of minefields with `font/solver/make_fields.cpp`. It keeps only those that can be solved by logic and that take some thought.
+`make fields` makes new minefields for both boards with `font/solver/make_fields.cpp`. It keeps only those that can be solved by logic and that take some thought.
 
 <!--more-->
 ## More fonts like this
