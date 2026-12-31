@@ -34,6 +34,11 @@ def model(text):
     b = "".join(("B" if f[p] == "*" else f[p]) if p in dug else ("F" if f[p] == "*" or not boom else "W") if p in flags else "*" if boom and f[p] == "*" else "." for p in range(81))
     end = re.search(r"([x!]?)([a-i]?)$", rest); state = "TBOOM" if boom else "TWIN" if won else ("TFCOL" + end[2] if end[1] else "TCOL" + end[2]) if end[2] else "TFLAG" if end[1] else "TGO" if typed and dug_count(rest, flags) else "TPLAY"
     return (word if len(word) < 15 else word[:14] + "\u2026", b, state if gap else "TWORD" if not won else "TWORD", min(20, b.count("F")))
+def drawn(m):
+    """the same, with the words that should be on the board"""
+    word, b, state, n = m
+    says = {"TIDLE": "any word works", "TWORD": "space to start", "TPLAY": "type a square", "TGO": "keep digging", "TBOOM": "boom!", "TWIN": "all clear!", "TFLAG": "flag\u2026"}.get(state) or ("flag " if state[:5] == "TFCOL" else "dig ") + state[-1] + "\u2026"
+    return word, b, says, "" if n is None else "%d/10" % n
 def dug_count(rest, flags):
     """did any dig go through? (a dig on a flagged square does not count)"""
     on = set()
@@ -58,16 +63,20 @@ def fair(i):
         dug = flood(f, dug | safe); known |= sure
 def shape(text):
     b = hb.Buffer(); b.add_str(text); b.guess_segment_properties(); s = time.perf_counter(); hb.shape(FACE, b); ms = 1000 * (time.perf_counter() - s)
-    word, g, state, count, junk, asked = "", ["?"] * 81, None, None, [], False
+    word, g, state, count, junk, asked, edges, icon = "", ["?"] * 81, [" "] * 16, [" "] * 5, [], "", [], None
     for i in b.glyph_infos:
         k = KEY[i.codepoint]
         if k[0] == "LABEL": word += k[1]
         elif k[0] == "Z": g[k[2]] = {"covered": ".", "flag": "F", "mine": "*", "boom": "B", "wrong": "W"}.get(k[1], str(k[1]))
-        elif k[0] == "STAT": state = k[1] + ("abcdefghi"[k[2]] if len(k) > 2 else "")
-        elif k[0] == "COUNT": count = k[1]
-        elif k[0] == "PROMPT": asked = True
-        elif k[0] not in ("BOARD", "INDENT"): junk.append(k)
-    if asked != (state == "TIDLE"): junk.append("prompt")
+        elif k[0] == "SAY": state[k[1]] = k[2]
+        elif k[0] == "TALLY": count[4 - k[1]] = k[2]
+        elif k[0] == "ICON": icon = k[1]
+        elif k[0] == "PROMPT": asked += k[1]
+        elif k[0] == "EDGES": edges.append(k[1])
+        elif k[0] != "INDENT": junk.append(k)
+    state, count = "".join(state).rstrip(), "".join(count).strip()
+    if asked != ("type a word" if state == "any word works" else ""): junk.append("prompt")
+    if edges != list(range(18)) or icon != (len(count) or None): junk.append("edges or flag")
     return (word, "".join(g), state, count), junk, ms
 def job(seed):
     R = random.Random(seed); seen = collections.Counter(); bad = []; slow = []
@@ -79,7 +88,7 @@ def job(seed):
         text = " " * (R.random() < .05) + word + (" " + R.choice(("", " ", "  ")).join(moves) + R.choice(("", "", "", " ", "x", "d", "xg", "!b", "7", "zz", "q e", "x x", "dd4")) if R.random() < .95 else "")
         if R.random() < .01: text = " " * R.randrange(1, 9)
         if R.random() < .2: text = text[:R.randrange(1, len(text) + 1)]
-        got, junk, ms = shape(text); want = model(text); slow.append((len(text), ms)); seen[(want[2] or "none")[:5]] += 1
+        got, junk, ms = shape(text); want = drawn(model(text)); slow.append((len(text), ms)); seen[(want[2] or "none")[:5]] += 1
         if got != want or junk: bad.append((text, got, want, junk[:3]))
     return seen, bad, slow
 JOBS = min(10, os.cpu_count() or 1, N)

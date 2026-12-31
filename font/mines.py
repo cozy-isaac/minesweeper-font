@@ -124,14 +124,23 @@ def program():
     rev([Rule(flat(k + 1), ahead=[upto(k)]) for k in range(1, MOST)] + [Rule(flat(1))], V(F) | V(FC))
 
 Z = fam("Z", ("covered", "flag", "mine", "boom", "wrong"), POS) | fam("Z", range(9), POS)
-SHOW = {t: alloc("STAT", *k) for k, t in list(G.items()) if t in T}
-COUNT = fam("COUNT", range(MOST + 1))
-BOARD, INDENT = alloc("BOARD"), alloc("INDENT")
-ASK, PROMPT = alloc("STAT", "TIDLE"), alloc("PROMPT")                # the board before there is a word
+INDENT = alloc("INDENT")
+# Everything is drawn in small pieces that GPOS moves into place, because Firefox sets aside room for the font's largest drawing for every colored piece
+MSG = {"TWORD": "space to start", "TPLAY": "type a square", "TGO": "keep digging", "TBOOM": "boom!", "TWIN": "all clear!", "TFLAG": "flag\u2026"}
+said = lambda k: MSG.get(k[0]) or ("flag " if k[0] == "TFCOL" else "dig ") + "abcdefghi"[k[1]] + "\u2026"
+SAYS = {t: said(k) for k, t in G.items() if t in T}
+IDLE_SAYS, ASKS = "any word works", "type a word"                    # the board before there is a word
+SAY = {(i, c): alloc("SAY", i, c) for i, c in sorted({x for s in [*SAYS.values(), IDLE_SAYS] for x in enumerate(s) if x[1] != " "})}     # letter c, i letters from the left
+TALLY = {(i, c): alloc("TALLY", i, c) for i, c in sorted({x for k in range(MOST + 1) for x in enumerate(reversed("%d/10" % k))})}          # and the count, i from the right
+ICON = fam("ICON", (4, 5))                                          # the flag beside the count, by how long the count is
+PROMPT = {c: alloc("PROMPT", c) for c in sorted(set(ASKS))}
+EDGES = fam("EDGES", range(18))                                     # the names of the columns, then the rows
+say = lambda s: [SAY[x] for x in enumerate(s) if x[1] != " "]
+count = lambda s: [ICON[len(s),]] + [TALLY[len(s) - 1 - i, c] for i, c in enumerate(s)]
 def finish():
     # the count sits left of the board, where the first flag can be seen
     rev([Rule({HI: CT[k,]}, ahead=[pick(FC, lambda p, m, n: n == k)]) for k in range(1, MOST + 1)] + [Rule({HI: CT[0,]})], {HI} | V(FC))
-    multiple({CT[k,]: [BOARD, COUNT[k,]] for k in range(MOST + 1)} | {IDLE: [BOARD] + [Z["covered", p] for p in POS] + [ASK, INDENT, PROMPT]})
+    multiple({CT[k,]: [*EDGES.values(), *count("%d/10" % k)] for k in range(MOST + 1)} | {IDLE: [*EDGES.values()] + [Z["covered", p] for p in POS] + say(IDLE_SAYS) + [INDENT] + [PROMPT[c] for c in ASKS]} | {t: say(s) for t, s in SAYS.items()})
     single({g: Z["covered", p] for (p, v), g in H.items()} | {g: Z["boom" if v == 9 else v, p] for (p, v), g in O.items()} | {g: Z["flag", p] for (p, m, k), g in FC.items()} |
-           {g: Z["mine", p] for (p,), g in SHOWN.items()} | {g: Z["wrong", p] for (p,), g in WRONG.items()} | SHOW | {IN: INDENT} | {HELD[c]: LABEL[c] for c in HELD})
+           {g: Z["mine", p] for (p,), g in SHOWN.items()} | {g: Z["wrong", p] for (p,), g in WRONG.items()} | {IN: INDENT} | {HELD[c]: LABEL[c] for c in HELD})
     multiple({g: [] for g in V(DIG) | V(MARK) | V(OFF) | V(KEPT) | V(RAISE) | V(COL) | V(ROW) | V(ENDC) | V(ENDFC) | {ENDF, FLAGKEY, JUNK, GAP, DONE}})

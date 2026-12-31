@@ -9,6 +9,7 @@ A font that turns a word into a minefield through OpenType GSUB rules, plus the 
 - `docs/`: static site. `Minesweeper.woff2` there is a build output that is kept on purpose. `preview.png` (1200×630) is the link preview and README picture: `minefield g1h1i1g3d4e4e5f5g5d6e7xg2xc4xf4xg4xd5xg6` drawn with the font. Its address in the page's `og:image` tag must be a full URL.
 
 ## Rules for changes
+- "How this works" on the page gives exact figures (steps, rules, symbols, file size). Check them again after changing the rules. The `cat f5xe1` example there is a real trace.
 - Keep the demo page free of JavaScript.
 - After changing `mines.py`, change `check.py` to match and run `make test`. There is no acceptable mismatch rate.
 - Running `make fields` after changing the generator, or changing `number()`, gives every word a different field. Then the examples on the page, the preview and the "New to Minesweeper?" lesson need new moves. The lesson's orange circles are placed by column and row in the page's CSS.
@@ -29,6 +30,8 @@ A font that turns a word into a minefield through OpenType GSUB rules, plus the 
 ## Limits
 - HarfBuzz rejects a table past 16,384 subtable visits. This font uses about 730, so there is a lot of room.
 - The last lookup touches every neighboring pair, which stops Chrome reusing old shaping while you type. Keep it last.
-- The status line is drawn as a color layer. As a plain glyph, Chrome moved it a few pixels below the flag count.
+- Every piece of the board is drawn small, near the origin, and GPOS (the `dist` feature) moves it into place. For each colored glyph, Firefox sets aside room for the font's largest drawing. When squares were drawn at their place on the board, that was a board's worth of memory for each of the 81, over 3 GB at a phone's sharpness, and the page crashed in Firefox on Android. `build.py` stops if a drawing gets too large. Understating the font's declared box instead makes Firefox cut the board off.
+- When testing memory, cap it (`systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 ...`), or a bad font can fill the whole computer.
+- Words and labels are drawn as color layers. As plain glyphs, Chrome moved them a few pixels out of line.
 - Firefox skips the rules for a text of one single space, unless that space is wide. That is why the plain space glyph is 4 em wide in `build.py`. The width never shows, because the first rule replaces every space.
 - A font over any HarfBuzz limit fails silently, as plain letters.
