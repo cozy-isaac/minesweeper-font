@@ -48,13 +48,15 @@ class Game:
         if won: flags |= {p for p in range(s.N) if f[p] == "*"}
         b = "".join(("B" if f[p] == "*" else f[p]) if p in dug else ("F" if f[p] == "*" or not boom else "W") if p in flags else "*" if boom and f[p] == "*" else "." for p in range(s.N))
         says = "space to start" if not gap else "boom!" if boom else "all clear!" if won else s.ending(rest[at:]) or ("keep digging" if typed else "type a square")
-        return (word if len(word) < 15 else word[:14] + "\u2026", b, says, "%d/%d" % (min(s.most, b.count("F")), s.mines))
+        word = word if len(word) < 15 else word[:14] + "\u2026"
+        return ("[%s]" % word if gap else word, b, says, "%d/%d" % (min(s.most, b.count("F")), s.mines))
     def shape(s, text):
         b = hb.Buffer(); b.add_str(text); b.guess_segment_properties(); t = time.perf_counter(); hb.shape(s.font, b); ms = 1000 * (time.perf_counter() - t)
         word, g, state, count, junk, asked, edges, icon = "", ["?"] * s.N, [" "] * 16, [" "] * 5, [], "", [], None
         for i in b.glyph_infos:
             k = KEY[i.codepoint]
-            if k[0] == "LABEL": word += k[1]
+            if k[0] in ("LABEL", "PILL"): word += k[1]
+            elif k[0] in ("START", "END"): word += "[]"[k[0] == "END"]      # a chosen word is drawn as a tag
             elif k[0] == "Z" and k[1] == s.W: g[k[3]] = {"covered": ".", "flag": "F", "mine": "*", "boom": "B", "wrong": "W"}.get(k[2], str(k[2]))
             elif k[0] == "SAY": state[k[1]] = k[2]
             elif k[0] == "TALLY": count[4 - k[1]] = k[2]

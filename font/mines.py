@@ -27,6 +27,7 @@ ENDC, ENDF, ENDFC = fam("ENDC", range(16)), alloc("ENDF"), fam("ENDFC", range(16
 ENDR, ENDCR, ENDFCR, NOROW = fam("ENDR", range(10)), fam("ENDCR", range(16), range(10)), fam("ENDFCR", range(16), range(10)), alloc("NOROW")     # a digit; d1; xd1; d99
 CT = fam("CT", range(51))
 HELD = {c: alloc("HELD", c) for c in TEXT + ["\u2026"]}             # the word's letters while the rules run: filters can only skip working glyphs
+CH, INP = {c: alloc("CH", c) for c in HELD}, alloc("INP")            # the same letters once space is pressed, and the indent before them
 IDLE = alloc("IDLE")                                                # nothing but spaces: no game yet
 # ---- what the status line can say. A state is a glyph named after its words
 WORDS = {"word": "space to start", "play": "type a square", "go": "keep digging", "boom": "boom!", "win": "all clear!", "norow": "rows 01 to 16"}
@@ -99,6 +100,8 @@ class Board:
         # a long word is cut short, so that the text box never has to scroll
         held = V(HELD)
         rev([Rule({g: DONE for g in held}, back=[held] * (LONGEST + 1)), Rule({g: HELD["\u2026"] for g in held}, back=[held] * LONGEST)], held)
+        # once the word is chosen, it's drawn as a tag
+        rev([Rule({HELD[c]: CH[c] for c in HELD}, ahead=[{GAP} | V(CH)])], held | V(CH) | {GAP}); rev([Rule({IN: INP}, ahead=[V(CH)])], {IN} | V(CH))
         # ---- dig and flag. For one square: a second flag takes the first away, and a flag stops a dig
         for p in POS:
             dig, mark, off, kept, up = s.DIG[p,], s.MARK[p,], s.OFF[p,], s.KEPT[p,], s.RAISE[p,]
@@ -146,8 +149,8 @@ class Board:
         rev([Rule({HI: CT[k,]}, ahead=[pick(FC, lambda p, m, n: n == k)]) for k in range(1, s.most + 1)] + [Rule({HI: CT[0,]})], {HI} | V(FC))
         multiple({CT[k,]: edges + count(s.tally(k)) for k in range(s.most + 1)} | {IDLE: edges + [Z["covered", p] for p in POS] + say(IDLE_SAYS) + [INDENT] + [PROMPT[c] for c in ASKS]} | {t: say(w) for w, t in STATE.items()})
         single({g: Z["covered", p] for (p, v), g in H.items()} | {g: Z["boom" if v == 9 else v, p] for (p, v), g in O.items()} | {g: Z["flag", p] for (p, m, k), g in FC.items()} |
-               {g: Z["mine", p] for (p,), g in s.SHOWN.items()} | {g: Z["wrong", p] for (p,), g in s.WRONG.items()} | {IN: INDENT} | {HELD[c]: LABEL[c] for c in HELD})
-        multiple({g: [] for g in V(s.DIG) | V(s.MARK) | V(s.OFF) | V(s.KEPT) | V(s.RAISE) | V(COL) | V(ROW) | V(ENDR) | set(HALF) | {FLAGKEY, JUNK, GAP, DONE}})
+               {g: Z["mine", p] for (p,), g in s.SHOWN.items()} | {g: Z["wrong", p] for (p,), g in s.WRONG.items()} | {IN: INDENT} | {HELD[c]: LABEL[c] for c in HELD} | {INP: START, GAP: END} | {CH[c]: PILL[c] for c in CH})
+        multiple({g: [] for g in V(s.DIG) | V(s.MARK) | V(s.OFF) | V(s.KEPT) | V(s.RAISE) | V(COL) | V(ROW) | V(ENDR) | set(HALF) | {FLAGKEY, JUNK, DONE}})
         # Browsers decide what to reuse while you type from "unsafe to break" flags; make sure the whole run is flagged.
         out = {g for g in G.values() if not FIRST <= g < LAST}
         rev([Rule({g: g for g in out}, back=[out])], free=False)
@@ -157,6 +160,7 @@ NORMAL = Board(16, 40, 50, 2, 5, "fields16.txt")
 BOARDS = (EASY, NORMAL)
 LAST = len(G)
 LABEL = {c: alloc("LABEL", c) for c in TEXT + ["\u2026"]}           # the word, as it is drawn
+PILL, START, END = {c: alloc("PILL", c) for c in LABEL}, alloc("START"), alloc("END")     # and as a tag: its letters and its two ends
 for b in BOARDS: b.draw()
 INDENT = alloc("INDENT")
 # Everything is drawn in small pieces that GPOS moves into place, because Firefox sets aside room for the font's largest drawing for every colored piece

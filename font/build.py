@@ -112,6 +112,14 @@ for c, g in PROMPT.items():
     if c != " ": layers[name(g)] = [(letter(c, 1), TILE)]; gl[name(g)] = comp(letter(c, 1))
 for c, g in LABEL.items(): gl[name(g)] = draw(lambda p: text(p, mono, c, 0, 0, 1)); adv[g] = CWD
 adv[INDENT] = LEFT
+# The tag behind a chosen word comes in pieces, one for each letter. Where two overlap, one is a hair lower, so that their edges don't show twice
+TAG, PW, PAD, T_, B_ = .6, round(CWD * .6), 180, 625, -205
+def back(p, x0, x1): poly(p, (x0, B_), (x0, T_), (x1, T_), (x1, T_ - 14), (x1 + 60, T_ - 14), (x1 + 60, B_ + 14), (x1, B_ + 14), (x1, B_))
+def left(p): p.moveTo((0, 120)); p.lineTo((0, 440)); p.qCurveTo((0, T_), (PAD, T_)); p.lineTo((PAD, T_ - 14)); p.lineTo((PAD + 60, T_ - 14)); p.lineTo((PAD + 60, B_ + 14)); p.lineTo((PAD, B_ + 14)); p.lineTo((PAD, B_)); p.qCurveTo((0, B_), (0, 120)); p.closePath()
+def right(p): p.moveTo((0, B_)); p.lineTo((0, T_)); p.qCurveTo((PAD, T_), (PAD, 440)); p.lineTo((PAD, 120)); p.qCurveTo((PAD, B_), (0, B_)); p.closePath()
+unit("tagleft", left); unit("tagright", right); unit("tag", lambda p: back(p, 0, PW))
+piece(START, LEFT, 0, [("tagleft", TILE2)]); piece(END, 0, 0, [("tagright", TILE2)]); adv[START] = LEFT + PAD
+for c, g in PILL.items(): layers[name(g)] = [("tag", TILE2), (letter(c, TAG), WHITE)]; gl[name(g)] = comp("tag"); adv[g] = PW
 # Firefox skips the rules for a text of one single space, unless that space is wide. The width never shows: the first rule replaces every space.
 adv[CHR[" "]] = 4 * UPM
 

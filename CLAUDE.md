@@ -30,11 +30,11 @@ A font that turns a word into a minefield through OpenType GSUB rules, plus the 
 - Both boards are drawn in the same space: normal's pieces are scaled by 9/16.
 - `ligature()` lists longer sequences first. A shorter one listed first would always win.
 - After that: explosion, win, showing the mines, and counting the flags from right to left, up to 20 on easy and 50 on normal.
-- A filter can only skip working glyphs, never plain characters. That is why the word's letters are `HELD` until the end.
+- A filter can only skip working glyphs, never plain characters. That is why the word's letters are `HELD` until the end. Once space is pressed they become `CH`, which is drawn as a tag, like in Broadside.
 - The mines flagged for you after a win are `AUTO` until the pass is over. When they were ordinary flags, any flag set off the pass.
 
 ## Limits
-- HarfBuzz rejects a table past 16,384 subtable visits. This font uses about 3,100. Glyphs are the tighter limit: about 49,600 of 65,535. Lookup headers must start within the first 65,536 bytes, and end at about 49,600 (`build.py` prints this).
+- HarfBuzz rejects a table past 16,384 subtable visits. This font uses about 3,100. Glyphs are the tighter limit: about 49,900 of 65,535. Lookup headers must start within the first 65,536 bytes, and end at about 49,600 (`build.py` prints this).
 - The last lookup touches every neighboring pair, which stops Chrome reusing old shaping while you type. Keep it last.
 - Every piece of the board is drawn small, near the origin, and GPOS (the `dist` feature) moves it into place. For each colored glyph, Firefox sets aside room for the font's largest drawing. When squares were drawn at their place on the board, that was a board's worth of memory for each of the 81, over 3 GB at a phone's sharpness, and the page crashed in Firefox on Android. `build.py` stops if a drawing gets too large. Understating the font's declared box instead makes Firefox cut the board off.
 - When testing memory, cap it (`systemd-run --user --scope -p MemoryMax=3G -p MemorySwapMax=0 ...`), or a bad font can fill the whole computer.
