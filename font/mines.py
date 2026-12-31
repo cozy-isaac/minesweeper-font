@@ -147,7 +147,7 @@ class Board:
         # ---- draw it. The count sits left of the board, where the first flag can be seen
         Z = s.Z; edges = [*s.EDGES.values()]
         rev([Rule({HI: CT[k,]}, ahead=[pick(FC, lambda p, m, n: n == k)]) for k in range(1, s.most + 1)] + [Rule({HI: CT[0,]})], {HI} | V(FC))
-        multiple({CT[k,]: edges + count(s.tally(k)) for k in range(s.most + 1)} | {IDLE: edges + [Z["covered", p] for p in POS] + say(IDLE_SAYS) + [INDENT] + [PROMPT[c] for c in ASKS]} | {t: say(w) for w, t in STATE.items()})
+        multiple({CT[k,]: edges + count(s.tally(k)) for k in range(s.most + 1)} | {IDLE: edges + [Z["covered", p] for p in POS] + [INDENT] + [PROMPT[c] for c in ASKS]} | {t: say(w) for w, t in STATE.items()})
         single({g: Z["covered", p] for (p, v), g in H.items()} | {g: Z["boom" if v == 9 else v, p] for (p, v), g in O.items()} | {g: Z["flag", p] for (p, m, k), g in FC.items()} |
                {g: Z["mine", p] for (p,), g in s.SHOWN.items()} | {g: Z["wrong", p] for (p,), g in s.WRONG.items()} | {IN: INDENT} | {HELD[c]: LABEL[c] for c in HELD} | {INP: START, GAP: END} | {CH[c]: PILL[c] for c in CH})
         multiple({g: [] for g in V(s.DIG) | V(s.MARK) | V(s.OFF) | V(s.KEPT) | V(s.RAISE) | V(COL) | V(ROW) | V(ENDR) | set(HALF) | {FLAGKEY, JUNK, DONE}})
@@ -164,8 +164,8 @@ PILL, START, END = {c: alloc("PILL", c) for c in LABEL}, alloc("START"), alloc("
 for b in BOARDS: b.draw()
 INDENT = alloc("INDENT")
 # Everything is drawn in small pieces that GPOS moves into place, because Firefox sets aside room for the font's largest drawing for every colored piece
-IDLE_SAYS, ASKS = "any word works", "type a word"                   # the board before there is a word
-SAY = {(i, c): alloc("SAY", i, c) for i, c in sorted({x for w in [*STATE, IDLE_SAYS] for x in enumerate(w) if x[1] != " "})}     # letter c, i letters from the left
+ASKS = "type any word"                                              # the board before there is a word
+SAY = {(i, c): alloc("SAY", i, c) for i, c in sorted({x for w in STATE for x in enumerate(w) if x[1] != " "})}     # letter c, i letters from the left
 TALLY = {(i, c): alloc("TALLY", i, c) for i, c in sorted({x for b in BOARDS for k in range(b.most + 1) for x in enumerate(reversed(b.tally(k)))})}     # and the count, i from the right
 ICON = fam("ICON", (4, 5))                                          # the flag beside the count, by how long the count is
 PROMPT = {c: alloc("PROMPT", c) for c in sorted(set(ASKS))}

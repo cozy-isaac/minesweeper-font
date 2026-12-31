@@ -37,7 +37,7 @@ class Game:
     def model(s, text):
         """the word, the board, the message and the count that should be drawn"""
         word, gap, rest = text.lstrip(" ").partition(" ")
-        if not word: return ("", "." * s.N, "any word works", "")
+        if not word: return ("", "." * s.N, "", "")
         start, f = s.fields[number(word)]; dug, flags, typed, at = {start}, set(), False, 0; rest = rest.replace(" ", "").lower()
         for m in s.square.finditer(rest):
             p = (int(m[3]) - 1) * s.W + s.cols.index(m[2]); at = m.end()
@@ -65,7 +65,7 @@ class Game:
             elif k[0] == "EDGES" and k[1] == s.W: edges.append(k[2])
             elif k[0] != "INDENT": junk.append(k)
         state, count = "".join(state).rstrip(), "".join(count).strip()
-        if asked != ("type a word" if state == "any word works" else ""): junk.append("prompt")
+        if asked != ("" if word else "type any word"): junk.append("prompt")
         if edges != list(range(2 * s.W)) or icon != (len(count) or None): junk.append("edges or flag")
         return (word, "".join(g), state, count), junk, ms
     def fair(s, i):
